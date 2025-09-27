@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Log | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#0d0d0d] text-white font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-[#1A1A1A] shadow-lg p-6 flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-[#8C00FF]">📚 Reading Log</h1>
+        <a href="{{ url_for('logout') }}" 
+           class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-white font-semibold">
+           Logout
+        </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto p-6">
+
+        <!-- Add New Book Form -->
+        <div class="bg-[#1A1A1A] rounded-xl p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">➕ Add a New Book</h2>
+            <form action="{{ url_for('add_book') }}" method="POST" class="grid gap-4">
+                <input type="text" name="title" placeholder="Book Title" required
+                       class="p-2 rounded bg-transparent border-b-2 border-gray-500 focus:border-[#8C00FF]">
+                <input type="text" name="author" placeholder="Author" required
+                       class="p-2 rounded bg-transparent border-b-2 border-gray-500 focus:border-[#8C00FF]">
+                <input type="number" name="pages" placeholder="Pages"
+                       class="p-2 rounded bg-transparent border-b-2 border-gray-500 focus:border-[#8C00FF]">
+                <select name="status" class="p-2 rounded bg-transparent border-b-2 border-gray-500 focus:border-[#8C00FF]">
+                    <option value="Not Started">Not Started</option>
+                    <option value="Reading">Reading</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <button type="submit" class="bg-[#8C00FF] hover:bg-[#5A189A] py-2 rounded-lg font-semibold">
+                    Add Book
+                </button>
+            </form>
+        </div>
+
+        <!-- Book List -->
+        <div>
+            <h2 class="text-xl font-semibold mb-4">📖 Your Books</h2>
+
+            {% if books %}
+                <div class="space-y-6">
+                    {% for book in books %}
+                        <div class="bg-[#1A1A1A] p-6 rounded-xl shadow-lg">
+                            <h3 class="text-lg font-bold">{{ book.title }}</h3>
+                            <p class="text-gray-400">Author: {{ book.author }}</p>
+                            <p class="text-gray-400">Pages: {{ book.pages }}</p>
+                            <p class="text-gray-400">Status: {{ book.status }}</p>
+
+                            <!-- Update Book -->
+                            <form action="{{ url_for('update_book', book_id=book.id) }}" method="POST" class="mt-4 grid gap-2">
+                                <input type="text" name="title" value="{{ book.title }}"
+                                       class="p-2 rounded bg-transparent border-b-2 border-gray-500 focus:border-[#8C00FF]">
+                                <input type="text" name="author" value="{{ book.author }}"
+                                       class="p-2 rounded bg-transparent border-b-2 border-gray-500 focus:border-[#8C00FF]">
+                                <input type="number" name="pages" value="{{ book.pages }}"
+                                       class="p-2 rounded bg-transparent border-b-2 border-gray-500 focus:border-[#8C00FF]">
+                                <select name="status" class="p-2 rounded bg-transparent border-b-2 border-gray-500 focus:border-[#8C00FF]">
+                                    <option value="Not Started" {% if book.status == 'Not Started' %}selected{% endif %}>Not Started</option>
+                                    <option value="Reading" {% if book.status == 'Reading' %}selected{% endif %}>Reading</option>
+                                    <option value="Completed" {% if book.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                </select>
+                                <button type="submit" class="bg-green-600 hover:bg-green-700 py-2 rounded-lg font-semibold">
+                                    Update
+                                </button>
+                            </form>
+
+                            <!-- Delete Book -->
+                            <form action="{{ url_for('delete_book', book_id=book.id) }}" method="POST" class="mt-2">
+                                <button type="submit" class="bg-red-600 hover:bg-red-700 py-2 px-4 rounded-lg font-semibold">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-400">No books added yet. Start by adding one above!</p>
+            {% endif %}
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Log | Auth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles from previous iteration to match design */
+        body { font-family: 'Inter', sans-serif; background-color: #0d0d0d; }
+        .login-panel { background-color: #1A1A1A; border: 2px solid #5A189A; }
+        .welcome-panel { background: linear-gradient(135deg, #5A189A 0%, #8C00FF 100%); }
+        .form-input {
+            background-color: transparent; border: none; border-bottom: 2px solid rgba(255, 255, 255, 0.4); 
+            color: white; transition: border-bottom-color 0.3s ease;
+        }
+        .form-input:focus { outline: none; border-bottom-color: #8C00FF; box-shadow: none; }
+        @media (min-width: 1024px) {
+            .split-container { max-width: 1000px; height: 550px; display: flex; border-radius: 1rem; overflow: hidden; }
+            .login-section { width: 50%; z-index: 10; position: relative; }
+            .welcome-panel::before {
+                content: ''; position: absolute; top: 0; left: -100px; bottom: 0; width: 200px;
+                background-color: #1A1A1A; transform: skewX(-10deg); transform-origin: top right; z-index: 5;
+            }
+            .welcome-content { position: relative; z-index: 20; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 bg-[#0d0d0d]">
+
+    <div class="split-container lg:flex rounded-2xl shadow-2xl mx-auto">
+        <!-- Left Panel: Login Form (Dark) -->
+        <div class="login-panel login-section p-8 md:p-12 text-white flex flex-col justify-center">
+            <!-- Ensure title renders correctly even if mode is missing -->
+            <h1 class="text-4xl font-bold mb-8 text-center" id="auth-title">{{ 'Login' if mode == 'login' else 'Create Account' }}</h1>
+
+            
+
+            <!-- Login Form -->
+            <form action="{{ url_for('login') }}" method="POST" id="login-form" class="{{ 'block' if mode == 'login' else 'hidden' }} space-y-8">
+                <div>
+                    <label for="login_username" class="block text-sm font-medium text-gray-300 mb-1">Username (Email)</label>
+                    <input type="email" name="username" id="login_username" required placeholder="Enter your email" class="form-input block w-full py-2">
+                </div>
+                <div>
+                    <label for="login_password" class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                    <input type="password" name="password" id="login_password" required placeholder="••••••••" class="form-input block w-full py-2">
+                </div>
+                <button type="submit" class="w-full py-3 px-4 rounded-lg shadow-lg text-lg font-semibold text-white bg-[#8C00FF] hover:bg-[#5A189A] transition duration-150">
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form action="{{ url_for('register') }}" method="POST" id="register-form" class="{{ 'block' if mode == 'signup' else 'hidden' }} space-y-8">
+                <div>
+                    <label for="reg_username" class="block text-sm font-medium text-gray-300 mb-1">Username (Email)</label>
+                    <input type="email" name="username" id="reg_username" required placeholder="Choose a unique email" class="form-input block w-full py-2">
+                </div>
+                <div>
+                    <label for="reg_password" class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                    <input type="password" name="password" id="reg_password" required placeholder="Min. 6 characters" class="form-input block w-full py-2">
+                </div>
+                <button type="submit" class="w-full py-3 px-4 rounded-lg shadow-lg text-lg font-semibold text-white bg-green-600 hover:bg-green-700 transition duration-150">
+                    Sign Up
+                </button>
+            </form>
+
+            <!-- Toggle UI -->
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-400">
+                    {% if mode == 'login' %}
+                        Don't have an account? 
+                        <a href="#" onclick="toggleMode('signup')" class="font-medium text-[#8C00FF] hover:text-[#5A189A] transition duration-150">Sign Up</a>
+                    {% else %}
+                        Already have an account? 
+                        <a href="#" onclick="toggleMode('login')" class="font-medium text-[#8C00FF] hover:text-[#5A189A] transition duration-150">Sign In</a>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Panel: Welcome Message (Purple Gradient) -->
+        <div class="welcome-panel p-8 md:p-12 text-white flex flex-col justify-center items-center text-center">
+            <div class="welcome-content">
+                <h2 class="text-5xl font-extrabold mb-4 uppercase tracking-widest">
+                    WELCOME<br>BACK!
+                </h2>
+                <p class="text-lg text-gray-200 mt-4 max-w-xs">
+                    Log your reading progress, track your favorite authors, and manage your book list.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Client-side JS to handle the visual toggle between login/signup forms
+        function toggleMode(mode) {
+            document.getElementById('auth-title').textContent = mode === 'login' ? 'Login' : 'Create Account';
+            document.getElementById('login-form').classList.toggle('hidden', mode !== 'login');
+            document.getElementById('register-form').classList.toggle('hidden', mode !== 'signup');
+            
+            // Update the toggle link text
+            const toggleElement = document.querySelector('.mt-6.text-center p');
+            if (mode === 'login') {
+                toggleElement.innerHTML = 'Don\'t have an account? <a href="#" onclick="toggleMode(\'signup\')" class="font-medium text-[#8C00FF] hover:text-[#5A189A] transition duration-150">Sign Up</a>';
+            } else {
+                toggleElement.innerHTML = 'Already have an account? <a href="#" onclick="toggleMode(\'login\')" class="font-medium text-[#8C00FF] hover:text-[#5A189A] transition duration-150">Sign In</a>';
+            }
+        }
+        
+        // Initialize based on Flask-passed mode, using 'login' as a safe default
+        const initialMode = '{{ mode | default("login") }}'; // ADDED DEFAULT FILTER
+        toggleMode(initialMode);
+      
+
+    </script>
+</body>
+</html>
